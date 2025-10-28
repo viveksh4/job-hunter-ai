@@ -11,6 +11,7 @@ import { sharedPostgresStorage } from "./storage";
 import { inngest, inngestServe } from "./inngest";
 import { exampleWorkflow } from "./workflows/exampleWorkflow";
 import { exampleAgent } from "./agents/exampleAgent";
+import { searchJobsTool } from "./tools/searchJobsTool";
 
 class ProductionPinoLogger extends MastraLogger {
   protected logger: pino.Logger;
@@ -63,7 +64,7 @@ export const mastra = new Mastra({
     allTools: new MCPServer({
       name: "allTools",
       version: "1.0.0",
-      tools: {},
+      tools: { searchJobsTool },
     }),
   },
   bundler: {
