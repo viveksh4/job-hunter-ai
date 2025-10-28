@@ -8,10 +8,11 @@ import { NonRetriableError } from "inngest";
 import { z } from "zod";
 
 import { sharedPostgresStorage } from "./storage";
-import { inngest, inngestServe } from "./inngest";
+import { inngest, inngestServe, registerCronWorkflow } from "./inngest";
 import { exampleWorkflow } from "./workflows/exampleWorkflow";
 import { exampleAgent } from "./agents/exampleAgent";
 import { searchJobsTool } from "./tools/searchJobsTool";
+import { jobSearchWorkflow } from "./workflows/jobSearchWorkflow";
 
 class ProductionPinoLogger extends MastraLogger {
   protected logger: pino.Logger;
@@ -54,10 +55,16 @@ class ProductionPinoLogger extends MastraLogger {
   }
 }
 
+// Register the workflow as a daily cron job (9 AM daily in America/Los_Angeles timezone by default)
+registerCronWorkflow(
+  `TZ=${process.env.SCHEDULE_CRON_TIMEZONE || 'America/Los_Angeles'} ${process.env.SCHEDULE_CRON_EXPRESSION || '0 9 * * *'}`,
+  jobSearchWorkflow
+);
+
 export const mastra = new Mastra({
   storage: sharedPostgresStorage,
   // Register your workflows here
-  workflows: {},
+  workflows: { jobSearchWorkflow },
   // Register your agents here
   agents: {},
   mcpServers: {
